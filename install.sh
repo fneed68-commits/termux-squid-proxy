@@ -3,7 +3,7 @@
 echo "🚀 بدء تثبيت Squid Proxy المتقدم على Termux..."
 
 # 1. تحديث وتثبيت الحزم
-pkg update -y && pkg install squid curl -y
+pkg update -y && pkg install squid curl apache2 -y
 
 # 2. إنشاء مجلدات الكاش والسجلات
 mkdir -p $PREFIX/var/cache/squid
@@ -17,7 +17,14 @@ curl -s https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts | grep 
 # 4. نسخ ملف الإعدادات
 cp squid.conf $PREFIX/etc/squid/squid.conf
 
-# 5. تهيئة الكاش
+# 5. إعداد كلمة المرور الافتراضية (إذا لم تكن موجودة)
+if [ ! -f $PREFIX/etc/squid/passwd ]; then
+    echo "🔐 إنشاء كلمة مرور افتراضية (admin:admin)..."
+    htpasswd -b -c $PREFIX/etc/squid/passwd admin admin
+    echo "⚠️ يرجى تغيير كلمة المرور لاحقاً باستخدام الأمر: htpasswd $PREFIX/etc/squid/passwd admin"
+fi
+
+# 6. تهيئة الكاش
 echo "⚙️ تهيئة الكاش..."
 squid -z
 
